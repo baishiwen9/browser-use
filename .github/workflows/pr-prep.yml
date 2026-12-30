@@ -13,12 +13,12 @@ jobs:
           fetch-depth: 0
       - name: fixup B
         run: |
-          set -euo pipefail
+          set -euxo pipefail
           git config user.name baishiwen9
           git config user.email baishiwen9@users.noreply.github.com
-          git checkout fix/mcp-unparseable-config
-          curl -fsSL --retry 3 "https://aka.doubaocdn.com/s/bNlQFij7Ld" -o /tmp/b2.patch
-          git apply /tmp/b2.patch
+          git fetch origin fix/mcp-unparseable-config
+          git checkout -B fix/mcp-unparseable-config origin/fix/mcp-unparseable-config
+          git apply patches/B2.patch
           git add -A
           git commit --amend --no-edit
           git push origin fix/mcp-unparseable-config --force
