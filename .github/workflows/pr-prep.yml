@@ -11,14 +11,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: fixup B
+      - name: rebuild B with formatting
         run: |
-          set -euxo pipefail
+          set -euo pipefail
+          base=fb2d8d0d31b2ad1203c291c9f304a53e833d360f
           git config user.name baishiwen9
           git config user.email baishiwen9@users.noreply.github.com
-          git fetch origin fix/mcp-unparseable-config
-          git checkout -B fix/mcp-unparseable-config origin/fix/mcp-unparseable-config
-          git apply patches/B2.patch
+          git checkout -B fix/mcp-unparseable-config "$base"
+          git apply patches/B-full.patch
           git add -A
-          git commit --amend --no-edit
+          git commit -m "fix(mcp): refuse to start on an unparseable 0.x config.json instead of running without its domain limits"
           git push origin fix/mcp-unparseable-config --force
