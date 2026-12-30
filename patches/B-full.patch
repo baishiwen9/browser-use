@@ -1,8 +1,8 @@
 diff --git a/browser_use/cli.py b/browser_use/cli.py
-index 54cb990..7c1a14a 100644
+index 54cb990..be72e2c 100644
 --- a/browser_use/cli.py
 +++ b/browser_use/cli.py
-@@ -192,10 +192,24 @@ def _mcp_browser_options() -> dict[str, Any]:
+@@ -192,10 +192,26 @@ def _mcp_browser_options() -> dict[str, Any]:
  	from browser_use.exceptions import removed
  
  	path = _0x_config_path()
@@ -27,14 +27,16 @@ index 54cb990..7c1a14a 100644
 +		if not isinstance(groups, dict):  # browser_profile as a list of profile names: nothing to read
 +			raise ValueError(f'{path}: browser_profile must be an object of profiles: {refuse}. Fix it or remove it.')
 +		profiles = list(groups.values())
++		if any(not isinstance(p, dict) for p in profiles):  # a profile as a string: its limits cannot be read
++			raise ValueError(f'{path}: every browser_profile entry must be an object: {refuse}. Fix it or remove it.')
  	profile = next((p for p in profiles if isinstance(p, dict) and p.get('default')), profiles[0] if profiles else {})
  	profile = profile if isinstance(profile, dict) else {}
  	options = {k: profile[k] for k in ('allowed_domains', 'prohibited_domains') if profile.get(k)}
 diff --git a/tests/ci/test_harness_cloud.py b/tests/ci/test_harness_cloud.py
-index 300058c..c71a3ac 100644
+index 300058c..2cd20d0 100644
 --- a/tests/ci/test_harness_cloud.py
 +++ b/tests/ci/test_harness_cloud.py
-@@ -185,6 +185,21 @@ def test_old_mcp_config_domain_limits_carry_over_and_a_proxy_refuses_to_start(tm
+@@ -185,6 +185,28 @@ def test_old_mcp_config_domain_limits_carry_over_and_a_proxy_refuses_to_start(tm
  	assert 'browser-use --mcp with a proxy' in capsys.readouterr().err
  
  
@@ -45,12 +47,19 @@ index 300058c..c71a3ac 100644
 +
 +	runs = []
 +	monkeypatch.setattr(cli, '_run_mcp_stdio_server', lambda module, **kwargs: runs.append(kwargs))
++	monkeypatch.delenv('BROWSER_USE_CONFIG_PATH', raising=False)  # a path wins over the dir: it would point elsewhere
 +	monkeypatch.setenv('BROWSER_USE_CONFIG_DIR', str(tmp_path))
 +	(tmp_path / 'config.json').write_text('{"browser_profile": {"p1": {"allowed_domains": ["example.com"]}', encoding='utf-8')
 +	assert cli._run_mcp_server() == 2
 +	assert runs == []  # - no browser, no restriction lost
 +	err = capsys.readouterr().err
 +	assert 'is not valid JSON' in err and 'domain limits' in err
++
++	# a profile entry that is not an object has no allowed_domains to read either: it must refuse, not fall back to {}
++	(tmp_path / 'config.json').write_text('{"browser_profile": {"p1": "work"}}', encoding='utf-8')
++	assert cli._run_mcp_server() == 2
++	assert runs == []
++	assert 'every browser_profile entry must be an object' in capsys.readouterr().err
 +
 +
  def test_mcp_never_stops_or_drives_a_cloud_browser_another_server_started(fake_cloud, monkeypatch):
