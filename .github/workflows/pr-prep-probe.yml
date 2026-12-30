@@ -1,9 +1,20 @@
 name: pr-prep-probe
-on: push
+on:
+  push:
+    branches: [pr-prep]
 permissions:
   contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - run: echo ok
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          set -euo pipefail
+          git config user.name baishiwen9
+          git config user.email baishiwen9@users.noreply.github.com
+          git checkout -B probe-ok fb2d8d0d31b2ad1203c291c9f304a53e833d360f
+          git commit --allow-empty -m probe
+          git push origin probe-ok --force
