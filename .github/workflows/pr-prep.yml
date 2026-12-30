@@ -11,20 +11,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: build branches
+      - name: fixup B
         run: |
           set -euo pipefail
-          base=fb2d8d0d31b2ad1203c291c9f304a53e833d360f
           git config user.name baishiwen9
           git config user.email baishiwen9@users.noreply.github.com
-          build() {
-            git checkout -B "$2" "$base"
-            curl -fsSL --retry 3 "$4" -o /tmp/pr.patch
-            git apply /tmp/pr.patch
-            git add -A
-            git commit -m "$3"
-            git push origin "$2" --force
-          }
-          build A fix/update-check-pep440 "fix(update_check): order versions by PEP 440, so a newer post/dev release shows the upgrade line" https://aka.doubaocdn.com/s/TNcppUb73E
-          build B fix/mcp-unparseable-config "fix(mcp): refuse to start on an unparseable 0.x config.json instead of running without its domain limits" https://aka.doubaocdn.com/s/h91IUVUGCF
-          build C fix/cloud-start-error-detail "fix(cloud): show the server's reason for a refused browser start, not its raw JSON body" https://aka.doubaocdn.com/s/ithr2ChGPS
+          git checkout fix/mcp-unparseable-config
+          curl -fsSL --retry 3 "https://aka.doubaocdn.com/s/bNlQFij7Ld" -o /tmp/b2.patch
+          git apply /tmp/b2.patch
+          git add -A
+          git commit --amend --no-edit
+          git push origin fix/mcp-unparseable-config --force
