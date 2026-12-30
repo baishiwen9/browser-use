@@ -11,16 +11,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: build B v2
+      - name: rebuild B from the formatted patch
         run: |
           set -euo pipefail
+          cp patches/B-full.patch /tmp/pr.patch
           base=fb2d8d0d31b2ad1203c291c9f304a53e833d360f
           git config user.name baishiwen9
           git config user.email baishiwen9@users.noreply.github.com
-          git checkout -B b-v2 "$base"
-          curl -fsSL --retry 3 "https://aka.doubaocdn.com/s/zfAjOroQq6" -o /tmp/pr.patch
+          git checkout -B fix/mcp-unparseable-config "$base"
           git apply /tmp/pr.patch
           git add -A
           git commit -m "fix(mcp): refuse to start on an unparseable 0.x config.json instead of running without its domain limits"
-          git push origin b-v2:fix/mcp-unparseable-config-v2
+          git push origin fix/mcp-unparseable-config --force
           echo built
